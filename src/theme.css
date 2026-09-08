@@ -1,0 +1,35 @@
+:root {
+  --canvas-text: #f4f2ea;
+  --canvas-muted: #aeb1aa;
+}
+
+:root[data-theme="light"] {
+  --card: #202421;
+  --white: #fbfaf5;
+  --canvas-text: #151817;
+  --canvas-muted: #656860;
+}
+
+.introduction,
+.experience-section {
+  color: var(--canvas-text);
+}
+
+.introduction .eyebrow,
+.introduction .capability p,
+.experience-section .eyebrow,
+.experience-section .experience-statement > p:last-child,
+.experience-section .timeline-top,
+.experience-section .company,
+.experience-section .timeline-entry li {
+  color: var(--canvas-muted);
+}
+
+.experience-section .timeline-entry {
+  border-color: var(--canvas-text);
+}
+
+.contact-section .eyebrow,
+.contact-section .contact-content > p:not(.eyebrow) {
+  color: var(--canvas-muted);
+}
