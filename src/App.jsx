@@ -43,7 +43,7 @@ const projects = [
       github: "https://github.com/everthingisnotfound/Archi_AI",
       demo: null
     },
-    featured: true
+    featured: false
   },
   {
     id: "signbridge",
@@ -298,6 +298,46 @@ function CapabilityCard({ icon: Icon, title, description, delay = 0 }) {
   );
 }
 
+
+function ProjectVisual({ type }) {
+  if (type === "archi") {
+    return (
+      <div className="project-preview-graphic archi-graphic" aria-hidden="true">
+        <div className="graphic-header">
+          <span className="dot red" /><span className="dot yellow" /><span className="dot green" />
+          <span className="graphic-title mono">archi-ai / core-engine</span>
+        </div>
+        <div className="graphic-body">
+          <div className="node-tree">
+            <div className="tree-node root"><span>frontend</span></div>
+            <div className="tree-branch">
+              <div className="tree-node"><span>api</span></div>
+              <div className="tree-node"><span>worker</span></div>
+              <div className="tree-node highlight"><span>fastapi</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="project-preview-graphic signbridge-graphic" aria-hidden="true">
+      <div className="graphic-header">
+        <span className="dot red" /><span className="dot yellow" /><span className="dot green" />
+        <span className="graphic-title mono">signbridge / inference</span>
+      </div>
+      <div className="graphic-body">
+        <div className="video-mockup">
+          <div className="hand-skeleton">
+            <span className="joint j1" /><span className="joint j2" />
+          </div>
+          <div className="inference-status mono">98.4%</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ProjectCard({ project, delay = 0 }) {
   const { name, category, tag, accent, summary, highlights, tech, metrics, links, featured } = project;
   const isPrimary = accent === "primary";
@@ -328,12 +368,7 @@ function ProjectCard({ project, delay = 0 }) {
             </LinkButton>
           )}
         </div>
-        <div className="project-placeholder" style={{ background: `linear-gradient(135deg, ${isPrimary ? "rgba(182, 255, 59, 0.1)" : "rgba(255, 77, 157, 0.1)"} 0%, transparent 100%)` }}>
-          <div className="placeholder-content">
-            <Code2 size={48} style={{ color: isPrimary ? "var(--accent-primary)" : "var(--accent-secondary)", opacity: 0.3 }} />
-            <span className="caption" style={{ color: "var(--text-muted)" }}>{name}</span>
-          </div>
-        </div>
+        <ProjectVisual type={project.id === "archi-ai" ? "archi" : "signbridge"} />
       </div>
       <div className="project-content">
         <div className="project-meta">

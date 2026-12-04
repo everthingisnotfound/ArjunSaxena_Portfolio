@@ -1057,25 +1057,149 @@ p {
   border-color: var(--accent-secondary);
 }
 
-.project-placeholder {
+.project-preview-graphic {
   position: absolute;
   inset: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  background: var(--bg-secondary);
+  overflow: hidden;
 }
 
-.placeholder-content {
+.graphic-header {
+  height: 32px;
+  background: var(--bg-tertiary);
+  border-bottom: 1px solid var(--border-primary);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 8px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  opacity: 0.5;
+}
+
+.dot.red { background: #ff5f56; }
+.dot.yellow { background: #ffbd2e; }
+.dot.green { background: #27c93f; }
+
+.graphic-title {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-left: 8px;
+  opacity: 0.7;
+}
+
+.graphic-body {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+/* Archi AI Visualization */
+.node-tree {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
-  opacity: 0.5;
-  transition: opacity 0.3s ease;
+  gap: 24px;
 }
 
-.project-card:hover .placeholder-content {
-  opacity: 1;
+.tree-node {
+  padding: 8px 16px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-primary);
+  border-radius: 6px;
+  font-size: 11px;
+  font-family: "DM Mono", monospace;
+  color: var(--text-secondary);
+  position: relative;
+}
+
+.tree-node.highlight {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  box-shadow: 0 0 20px rgba(182, 255, 59, 0.15);
+}
+
+.tree-branch {
+  display: flex;
+  gap: 16px;
+  position: relative;
+}
+
+.tree-branch::before {
+  content: "";
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  width: 1px;
+  height: 24px;
+  background: var(--border-primary);
+}
+
+/* SignBridge Visualization */
+.video-mockup {
+  width: 160px;
+  aspect-ratio: 4/3;
+  background: #000;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-secondary);
+}
+
+.hand-skeleton {
+  position: relative;
+  width: 60px;
+  height: 80px;
+}
+
+.joint {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--accent-secondary);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--accent-secondary);
+}
+
+.j1 { top: 20%; left: 30%; }
+.j2 { top: 50%; left: 60%; }
+
+.inference-status {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  font-size: 9px;
+  color: var(--accent-secondary);
+  background: rgba(0, 0, 0, 0.6);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.translation-box {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--accent-primary);
+  color: var(--text-inverse);
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
 }
 
 .project-content {
