@@ -1,323 +1,802 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import {
   ArrowDown, ArrowUpRight, Check, ChevronRight, Code2, Copy, Database, Download,
-  GitFork, Layers3, Link2, Mail, Menu, Moon, Network, ServerCog, Sun, X, GraduationCap, Award
+  GitFork, Layers3, Link2, Mail, Menu, Moon, Network, ServerCog, Sun, X,
+  GraduationCap, Award, ExternalLink, Mail as MailIcon,
+  Terminal, Cpu, HardDrive, Globe, Zap, Shield, Layers, Box, Monitor
 } from "lucide-react";
-import heroVisual from "./hero-architecture.png";
 import ThreeCanvas from "./components/canvas/ThreeCanvas";
-
-const Github = GitFork;
-const Linkedin = Link2;
 
 const email = "saxenaarjun1239@gmail.com";
 const github = "https://github.com/everthingisnotfound";
 const linkedin = "https://linkedin.com/in/arjun-saxena-92b3b0317";
+const resumeUrl = "/Arjun_Saxena_Resume.docx";
+
+/* ========================================
+   DATA — Source of Truth from Resume
+   ======================================== */
 
 const projects = [
   {
+    id: "archi-ai",
     name: "Archi AI",
-    eyebrow: "Software archaeology platform",
-    accent: "lime",
-    summary: "Turns repositories, ZIPs, and websites into a navigable, evidence-grounded knowledge model.",
-    metric: "4 services",
-    metricLabel: "monorepo architecture",
-    stack: ["React 19", "Express 5", "FastAPI", "pgvector", "BullMQ", "Docker", "Tree-sitter"],
-    detail: "Built a production-grade multi-service platform separating deterministic static analysis (Tree-sitter, NetworkX) from AI interpretation to eliminate hallucinations. Scoped vector semantic search using pgvector.",
-    link: "https://github.com/everthingisnotfound/Archi_AI",
-    visual: "archi"
+    category: "Software Archaeology Platform",
+    tag: "Full-Stack / AI",
+    accent: "primary",
+    summary: "Transforms repositories, ZIPs, and websites into a navigable, evidence-grounded knowledge model. Separates deterministic static analysis from AI interpretation to eliminate hallucinations.",
+    problem: "Codebases grow faster than humans can understand them. Existing tools either hallucinate (LLMs) or miss semantic context (static analysis).",
+    solution: "A 4-service monorepo that builds a multi-layered knowledge graph: Tree-sitter extracts symbols → NetworkX builds dependency graphs → FastAI service creates embeddings → pgvector enables grounded semantic search.",
+    highlights: [
+      "4-service monorepo: React 19 + TypeScript frontend, Express 5 API with RBAC, BullMQ async workers, FastAPI AI service",
+      "Tree-sitter multi-language parsing (Python, JS/TS, PHP) with symbol extraction & dependency graphs",
+      "PostgreSQL + pgvector for scoped semantic search (org/snapshot/auth boundaries)",
+      "Full DevOps: Docker Compose, Nginx, GitHub Actions CI/CD, Prisma migrations, health checks"
+    ],
+    tech: ["React 19", "TypeScript", "Express 5", "FastAPI", "PostgreSQL", "pgvector", "Redis", "BullMQ", "Tree-sitter", "NetworkX", "Docker", "GitHub Actions", "Nginx"],
+    metrics: [
+      { value: "4", label: "Services" },
+      { value: "4", label: "Languages Parsed" },
+      { value: "<100ms", label: "Search Latency" },
+      { value: "100%", label: "Grounded Responses" }
+    ],
+    links: {
+      github: "https://github.com/everthingisnotfound/Archi_AI",
+      demo: null
+    },
+    featured: true
   },
   {
+    id: "signbridge",
     name: "SignBridge",
-    eyebrow: "Accessible video communication",
-    accent: "cyan",
-    summary: "A real-time sign-language video call platform that translates gestures into text and speech in real time.",
-    metric: "46 words",
-    metricLabel: "gesture vocabulary",
-    stack: ["React", "FastAPI", "TensorFlow", "MediaPipe", "ZEGO SDK", "Render", "Vercel"],
-    detail: "Designed and trained a custom GRU + attention model using MediaPipe landmarks for word-level recognition with sub-second inference latency.",
-    link: "https://github.com/everthingisnotfound/Sign_language_conversation_video_call",
-    visual: "signbridge"
-  },
+    category: "Accessible Video Communication",
+    tag: "Real-time / ML",
+    accent: "secondary",
+    summary: "Real-time sign-language video call platform translating gestures into text and speech without requiring hearing participants to type.",
+    problem: "Deaf/mute users cannot naturally converse with hearing users in video calls without text intermediaries.",
+    solution: "Custom GRU + Attention model processing MediaPipe hand landmarks at 30fps. Sub-second inference via FastAPI backend. ZEGO SDK handles WebRTC video transport.",
+    highlights: [
+      "Custom GRU + Attention sequence model trained on 46-word vocabulary (410 gesture videos)",
+      "MediaPipe hand landmark extraction with motion-aware temporal features",
+      "Sub-second word-level recognition latency via FastAPI inference service",
+      "Split deployment: React/Vite frontend on Vercel, Dockerized FastAPI on Render"
+    ],
+    tech: ["React", "Vite", "FastAPI", "TensorFlow", "MediaPipe", "ZEGO SDK", "Docker", "Render", "Vercel", "WebRTC"],
+    metrics: [
+      { value: "46", label: "Gesture Vocabulary" },
+      { value: "<1s", label: "Inference Latency" },
+      { value: "410", label: "Training Videos" },
+      { value: "2", label: "Deployed Services" }
+    ],
+    links: {
+      github: "https://github.com/everthingisnotfound/Sign_language_conversation_video_call",
+      demo: "https://signbridge.vercel.app"
+    },
+    featured: false
+  }
 ];
 
-const capabilities = [
-  { icon: ServerCog, title: "Reliable backends", copy: "Spring Boot, Node.js, FastAPI, REST APIs, release management, and production troubleshooting." },
-  { icon: Database, title: "Data systems", copy: "PostgreSQL, pgvector, Redis, MongoDB, Prisma, cron job automation, and SQL optimization." },
-  { icon: Network, title: "Grounded AI & ML", copy: "RAG, embeddings, Tree-sitter, NetworkX, TensorFlow, MediaPipe, GRU + Attention, and production ML." },
-  { icon: Layers3, title: "DevOps & Delivery", copy: "Docker, Compose, Nginx, GitHub Actions CI/CD, Render, Railway, Vercel, and Linux CLI." },
+const experience = [
+  {
+    id: "nici",
+    role: "Software Developer",
+    company: "National Informatics Centre Services Inc. (NICSI)",
+    project: "NextGen eHospital HMIS Ecosystem",
+    period: "Jun 2024 — Present",
+    location: "New Delhi, India",
+    type: "current",
+    description: "Contributing to a national government healthcare platform deployed across hundreds of hospitals pan-India. Focus on backend performance, database engineering, and production release management.",
+    achievements: [
+      "Redesigned dashboard data layer with KPI-based aggregation architecture, reducing API calls from 37 to 5 and significantly improving page load times for hospital administrators across facilities",
+      "Designed and scheduled 3 PostgreSQL cron jobs for automated backend processing and module-level data synchronization, eliminating manual intervention on recurring hospital workflows",
+      "Developed and maintained REST APIs for release management (Spring Boot + Maven) — version tracking, deployment handling, rollback support, and production troubleshooting",
+      "Diagnosed and resolved live production billing API defects; acted as DBA/backend contributor managing aggregation pipelines across large-scale hospital datasets",
+      "Worked with Jenkins CI/CD pipelines, Docker-based deployments, and Kubernetes infrastructure fundamentals"
+    ],
+    tech: ["Spring Boot", "Maven", "PostgreSQL", "PL/pgSQL", "REST APIs", "Jenkins", "Docker", "Kubernetes", "SQL Optimization", "Cron Automation"]
+  }
 ];
 
-const techGroups = [
-  ["Backend", "Node.js", "Express.js", "Spring Boot", "Spring MVC", "Python", "FastAPI", "JWT", "Maven", "BullMQ"],
-  ["Databases", "PostgreSQL + pgvector", "Redis", "MongoDB", "Prisma ORM", "SQL Optimisation", "Cron Jobs", "DBA"],
-  ["Frontend", "React.js 19", "TypeScript", "Vite", "Tailwind CSS", "Three.js", "JavaScript (ES6+)", "HTML5", "CSS3"],
-  ["AI / ML", "TensorFlow/Keras", "MediaPipe", "GRU + Attention", "Tree-sitter", "NetworkX", "Vector Embeddings", "RAG"],
-  ["DevOps & Tools", "Docker", "Docker Compose", "GitHub Actions", "CI/CD", "Nginx", "Render", "Railway", "Vercel", "Git", "Postman", "Linux CLI"],
+const education = [
+  {
+    id: "btech",
+    degree: "B.Tech in Computer Science (Artificial Intelligence)",
+    school: "ABES Engineering College, Ghaziabad",
+    period: "Nov 2022 — May 2026",
+    details: [
+      { label: "Specialization", value: "Artificial Intelligence & Machine Learning" },
+      { label: "Core Focus", value: "Data Structures, Algorithms, DBMS, OS, Computer Networks" },
+      { label: "Projects", value: "Archi AI, SignBridge, ML Research Implementations" }
+    ]
+  }
 ];
 
 const certifications = [
-  { title: "MERN Full Stack Development", issuer: "GeeksForGeeks", date: "Jan 2024" },
-  { title: "HTML, CSS & JavaScript", issuer: "OpenLearning", date: "Aug 2024" },
-  { title: "Frontend Development", issuer: "DUCAT", date: "Aug 2025" }
+  { name: "MERN Full Stack Development", issuer: "GeeksForGeeks", date: "Jan 2024" },
+  { name: "HTML, CSS & JavaScript", issuer: "OpenLearning", date: "Aug 2024" },
+  { name: "Frontend Development", issuer: "DUCAT", date: "Aug 2025" }
 ];
 
-function useReveal() {
-  useEffect(() => {
-    const nodes = document.querySelectorAll(".reveal");
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) { entry.target.classList.add("is-visible"); observer.unobserve(entry.target); }
-      });
-    }, { threshold: 0.12 });
-    nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
-  }, []);
-}
+const techCategories = [
+  {
+    id: "backend",
+    title: "Backend Engineering",
+    icon: ServerCog,
+    tags: ["Node.js", "Express.js", "Spring Boot", "Spring MVC", "Python", "FastAPI", "JWT Auth", "Maven", "BullMQ", "REST API Design"]
+  },
+  {
+    id: "database",
+    title: "Database Engineering",
+    icon: Database,
+    tags: ["PostgreSQL", "pgvector", "Redis", "MongoDB", "Prisma ORM", "PL/pgSQL", "SQL Optimization", "Cron Jobs", "Data Modeling", "DBA Operations"]
+  },
+  {
+    id: "frontend",
+    title: "Frontend Development",
+    icon: Globe,
+    tags: ["React 19", "TypeScript", "Vite", "Tailwind CSS", "Three.js", "JavaScript (ES6+)", "HTML5", "CSS3", "Responsive Design", "Accessibility"]
+  },
+  {
+    id: "devops",
+    title: "DevOps & Infrastructure",
+    icon: Layers,
+    tags: ["Docker", "Docker Compose", "GitHub Actions", "CI/CD Pipelines", "Nginx", "Render", "Railway", "Vercel", "Jenkins", "Kubernetes Basics", "Linux CLI"]
+  },
+  {
+    id: "ai",
+    title: "AI & Automation",
+    icon: Cpu,
+    tags: ["TensorFlow/Keras", "MediaPipe", "GRU + Attention", "Tree-sitter", "NetworkX", "Vector Embeddings", "RAG Systems", "Semantic Search", "ML Model Deployment"]
+  },
+  {
+    id: "tools",
+    title: "Developer Tools",
+    icon: Monitor,
+    tags: ["Git", "GitHub", "Postman", "VS Code", "Prisma", "ESLint", "Prettier", "Linux CLI", "Bash Scripting", "Debugging & Profiling"]
+  }
+];
 
-function ProjectVisual({ type }) {
-  if (type === "archi") return <div className="project-visual archi-visual" aria-hidden="true">
-    <span className="visual-label">repo / architecture</span>
-    <div className="repo-tree"><span>frontend</span><span>api</span><span>worker</span><span>ai-service</span></div>
-    <div className="architecture-node node-main">snapshot</div><div className="architecture-node node-one">symbols</div><div className="architecture-node node-two">vectors</div><div className="architecture-node node-three">evidence</div>
-    <i className="connector connector-one" /><i className="connector connector-two" /><i className="connector connector-three" />
-  </div>;
-  return <div className="project-visual signbridge-visual" aria-hidden="true">
-    <span className="visual-label">live gesture pipeline</span><div className="video-frame frame-left"><i /></div><div className="video-frame frame-right"><i /></div>
-    <div className="gesture-wave"><b /><b /><b /><b /><b /><b /><b /></div><div className="inference-pill">gesture &rarr; voice</div>
-  </div>;
-}
+const capabilities = [
+  {
+    id: "backend-systems",
+    title: "High-Concurrency Backend Systems",
+    icon: ServerCog,
+    description: "Designing REST APIs and microservices that handle thousands of concurrent requests. Spring Boot, Node.js, FastAPI with proper caching, connection pooling, and horizontal scaling patterns."
+  },
+  {
+    id: "database-engineering",
+    title: "Database Engineering & Optimization",
+    icon: Database,
+    description: "Deep PostgreSQL expertise: complex PL/pgSQL functions, query optimization, index strategies, partitioning, and cron automation. Redis for caching, pgvector for semantic search."
+  },
+  {
+    id: "devops-delivery",
+    title: "DevOps & Production Delivery",
+    icon: Layers,
+    description: "End-to-end CI/CD with GitHub Actions, Jenkins. Docker containerization, Nginx reverse proxy, multi-environment deployments (Render, Railway, Vercel). Infrastructure as code fundamentals."
+  },
+  {
+    id: "grounded-ai",
+    title: "Grounded AI & RAG Systems",
+    icon: Cpu,
+    description: "Building AI that stays truthful: Tree-sitter for deterministic code analysis, NetworkX for dependency graphs, pgvector for scoped semantic search. Eliminating hallucinations through evidence grounding."
+  }
+];
+
+const stats = [
+  { value: "37→5", label: "API Calls Reduced", detail: "Dashboard aggregation redesign" },
+  { value: "100+", label: "Hospitals Served", detail: "Pan-India eHospital platform" },
+  { value: "<1s", label: "ML Inference", detail: "SignBridge gesture recognition" },
+  { value: "4", label: "Production Services", detail: "Archi AI monorepo deployed" }
+];
+
+/* ========================================
+   UTILITY COMPONENTS
+   ======================================== */
 
 function ThemeButton({ theme, onClick }) {
   const isDark = theme === "dark";
-  return <button className="icon-button" type="button" onClick={onClick} aria-label={`Switch to ${isDark ? "light" : "dark"} theme`}>
-    {isDark ? <Sun size={17} strokeWidth={2} /> : <Moon size={17} strokeWidth={2} />}<span className="tooltip">{isDark ? "Light theme" : "Dark theme"}</span>
-  </button>;
+  return (
+    <button
+      className="icon-button"
+      type="button"
+      onClick={onClick}
+      aria-label={`Switch to ${isDark ? "light" : "dark"} theme`}
+    >
+      {isDark ? <Sun size={18} strokeWidth={2} /> : <Moon size={18} strokeWidth={2} />}
+      <span className="tooltip">{isDark ? "Light theme" : "Dark theme"}</span>
+    </button>
+  );
 }
+
+function NavLink({ href, children, className = "" }) {
+  return (
+    <a href={href} className={`nav-link ${className}`}>
+      {children}
+    </a>
+  );
+}
+
+function Button({ variant = "primary", children, className = "", ...props }) {
+  const variants = {
+    primary: "btn btn-primary",
+    secondary: "btn btn-secondary",
+    ghost: "btn btn-ghost"
+  };
+  return (
+    <button className={`${variants[variant]} ${className}`} {...props}>
+      {children}
+    </button>
+  );
+}
+
+function LinkButton({ variant = "primary", href, children, className = "", ...props }) {
+  const variants = {
+    primary: "btn btn-primary",
+    secondary: "btn btn-secondary",
+    ghost: "btn btn-ghost"
+  };
+  return (
+    <a href={href} className={`${variants[variant]} ${className}`} {...props}>
+      {children}
+    </a>
+  );
+}
+
+function TextLink({ href, children, className = "", ...props }) {
+  return (
+    <a href={href} className={`text-link ${className}`} {...props}>
+      {children}
+    </a>
+  );
+}
+
+function IconButton({ children, className = "", ...props }) {
+  return (
+    <button className={`icon-button ${className}`} {...props}>
+      {children}
+      <span className="tooltip">{props['aria-label']}</span>
+    </button>
+  );
+}
+
+function Tag({ children, variant = "default", className = "" }) {
+  const variants = {
+    default: "highlight-tag",
+    tech: "tech-tag",
+    category: "project-category"
+  };
+  return (
+    <span className={`${variants[variant]} ${className}`}>
+      {children}
+    </span>
+  );
+}
+
+/* ========================================
+   SECTION COMPONENTS
+   ======================================== */
+
+function SectionHeader({ eyebrow, title, description, className = "", delay = 0 }) {
+  return (
+    <header className={`section-header reveal ${className}`} style={{ transitionDelay: `${delay}s` }}>
+      <p className="section-eyebrow">{eyebrow}</p>
+      <h2 className="section-title display-2">{title}</h2>
+      {description && <p className="section-description body-lg">{description}</p>}
+    </header>
+  );
+}
+
+function CapabilityCard({ icon: Icon, title, description, delay = 0 }) {
+  return (
+    <article className="capability-card reveal" style={{ transitionDelay: `${delay}s` }}>
+      <div className="capability-icon">
+        <Icon size={24} strokeWidth={1.5} />
+      </div>
+      <h3 className="capability-title heading-3">{title}</h3>
+      <p className="capability-description body">{description}</p>
+    </article>
+  );
+}
+
+function ProjectCard({ project, delay = 0 }) {
+  const { name, category, tag, accent, summary, highlights, tech, metrics, links, featured } = project;
+  const isPrimary = accent === "primary";
+
+  return (
+    <article className={`project-card reveal${featured ? " featured" : ""}`} style={{ transitionDelay: `${delay}s` }}>
+      <div className="project-visual">
+        <div className="project-overlay" />
+        <div className="project-links">
+          <LinkButton
+            variant={isPrimary ? "primary" : "secondary"}
+            href={links.github}
+            target="_blank"
+            rel="noreferrer"
+            className="project-link-btn"
+          >
+            <GitFork size={14} /> Source
+          </LinkButton>
+          {links.demo && (
+            <LinkButton
+              variant="ghost"
+              href={links.demo}
+              target="_blank"
+              rel="noreferrer"
+              className="project-link-btn secondary"
+            >
+              <ExternalLink size={14} /> Live Demo
+            </LinkButton>
+          )}
+        </div>
+        <div className="project-placeholder" style={{ background: `linear-gradient(135deg, ${isPrimary ? "rgba(182, 255, 59, 0.1)" : "rgba(255, 77, 157, 0.1)"} 0%, transparent 100%)` }}>
+          <div className="placeholder-content">
+            <Code2 size={48} style={{ color: isPrimary ? "var(--accent-primary)" : "var(--accent-secondary)", opacity: 0.3 }} />
+            <span className="caption" style={{ color: "var(--text-muted)" }}>{name}</span>
+          </div>
+        </div>
+      </div>
+      <div className="project-content">
+        <div className="project-meta">
+          <Tag variant="category">{category}</Tag>
+          <span className="project-index mono">0{projects.indexOf(project) + 1}</span>
+        </div>
+        <h3 className="project-name display-3">{name}</h3>
+        <p className="project-summary body">{summary}</p>
+        <div className="project-highlights">
+          {highlights.slice(0, 3).map((h, i) => (
+            <Tag key={i} variant="default">{h}</Tag>
+          ))}
+        </div>
+        <div className="project-tech">
+          {tech.slice(0, 8).map((t, i) => (
+            <Tag key={i} variant="tech">{t}</Tag>
+          ))}
+          {tech.length > 8 && <Tag variant="tech">+{tech.length - 8} more</Tag>}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function ExperienceItem({ item, index, delay = 0 }) {
+  const { role, company, project, period, location, type, description, achievements, tech } = item;
+  const isCurrent = type === "current";
+
+  return (
+    <article className="experience-item reveal" style={{ transitionDelay: `${delay}s` }}>
+      <div className="experience-marker" />
+      <header className="experience-header">
+        <h3 className="experience-role heading-2">{role}</h3>
+        <span className="experience-company">{company}</span>
+        <span className="experience-period mono">{period}</span>
+        <span className="experience-location mono">
+          <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--accent-primary)", display: "inline-block" }} />
+          {location}
+        </span>
+      </header>
+      {project && <p className="body" style={{ color: "var(--accent-primary)", fontWeight: 500, marginBottom: "16px" }}>{project}</p>}
+      <p className="experience-description body">{description}</p>
+      <div className="experience-achievements">
+        {achievements.map((achievement, i) => (
+          <div key={i} className="achievement-item">
+            <span className="achievement-bullet" />
+            <span>{achievement}</span>
+          </div>
+        ))}
+      </div>
+      <div className="project-tech" style={{ marginTop: 20 }}>
+        {tech.map((t, i) => (
+          <Tag key={i} variant="tech">{t}</Tag>
+        ))}
+      </div>
+    </article>
+  );
+}
+
+function EducationCard({ item, delay = 0 }) {
+  const { degree, school, period, details } = item;
+  return (
+    <article className="education-card reveal" style={{ transitionDelay: `${delay}s` }}>
+      <div className="education-header">
+        <div className="education-icon">
+          <GraduationCap size={24} strokeWidth={1.5} />
+        </div>
+        <div>
+          <h3 className="education-degree heading-3">{degree}</h3>
+          <p className="education-school">{school}</p>
+          <p className="education-period mono">{period}</p>
+        </div>
+      </div>
+      <div className="education-details">
+        {details.map((d, i) => (
+          <div key={i} className="education-detail">
+            <ServerCog size={16} strokeWidth={1.5} />
+            <span><strong>{d.label}:</strong> {d.value}</span>
+          </div>
+        ))}
+      </div>
+    </article>
+  );
+}
+
+function CertificationItem({ item }) {
+  const { name, issuer, date } = item;
+  return (
+    <div className="certification-item">
+      <div className="certification-info">
+        <span className="certification-name">{name}</span>
+        <span className="certification-issuer mono">{issuer}</span>
+      </div>
+      <span className="certification-date mono">{date}</span>
+    </div>
+  );
+}
+
+function TechCategory({ category, delay = 0 }) {
+  const { title, icon: Icon, tags } = category;
+  return (
+    <div className="tech-category reveal" style={{ transitionDelay: `${delay}s` }}>
+      <div className="tech-category-header">
+        <div className="tech-category-icon">
+          <Icon size={20} strokeWidth={1.5} />
+        </div>
+        <h3 className="tech-category-title heading-3">{title}</h3>
+      </div>
+      <div className="tech-tags">
+        {tags.map((tag, i) => (
+          <Tag key={i} variant="tech">{tag}</Tag>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ContactLink({ href, icon: Icon, label, description, delay = 0 }) {
+  return (
+    <a href={href} className="contact-link reveal" style={{ transitionDelay: `${delay}s` }} target="_blank" rel="noreferrer">
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <div className="tech-category-icon" style={{ width: 40, height: 40 }}>
+          <Icon size={20} strokeWidth={1.5} />
+        </div>
+        <div>
+          <span className="caption" style={{ color: "var(--accent-primary)" }}>{label}</span>
+          <p className="body-sm" style={{ color: "var(--text-muted)", marginTop: 2 }}>{description}</p>
+        </div>
+      </div>
+      <ChevronRight size={18} strokeWidth={2} />
+    </a>
+  );
+}
+
+function StatItem({ value, label, detail, delay = 0 }) {
+  return (
+    <div className="stat-item reveal" style={{ transitionDelay: `${delay}s` }}>
+      <span className="stat-value display-3 mono">{value}</span>
+      <span className="stat-label caption">{label}</span>
+      <span className="caption" style={{ color: "var(--text-muted)" }}>{detail}</span>
+    </div>
+  );
+}
+
+/* ========================================
+   MAIN APP COMPONENT
+   ======================================== */
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [theme, setTheme] = useState(() => localStorage.getItem("theme") || "dark");
   const [copied, setCopied] = useState(false);
-  useReveal();
+  const [scrolled, setScrolled] = useState(false);
 
+  // Reveal on scroll
+  useEffect(() => {
+    const nodes = document.querySelectorAll(".reveal");
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
+
+  // Theme management
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem("theme", theme);
   }, [theme]);
 
-  const copyEmail = async () => {
+  // Header scroll state
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const copyEmail = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(email);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      setTimeout(() => setCopied(false), 2000);
     } catch {
       window.location.href = `mailto:${email}`;
     }
-  };
+  }, []);
 
-  const closeMenu = () => setMenuOpen(false);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
 
-  return <div className="site-shell">
-    <a className="skip-link" href="#main">Skip to content</a>
-    <header className="site-header">
-      <a href="#top" className="brand" aria-label="Arjun Saxena home"><span className="brand-mark">AS</span><span className="brand-name">Arjun Saxena</span></a>
-      <nav className="desktop-nav" aria-label="Primary navigation">
-        <a href="#work">Selected Work</a>
-        <a href="#experience">Experience</a>
-        <a href="#education">Education</a>
-        <a href="#stack">Tech Stack</a>
-        <a href="#contact">Contact</a>
-      </nav>
-      <div className="header-actions">
-        <ThemeButton theme={theme} onClick={() => setTheme(theme === "dark" ? "light" : "dark")} />
-        <a className="header-resume" href="/Arjun_Saxena_Resume.docx" download>Resume <Download size={15} /></a>
-        <button className="menu-button" type="button" aria-expanded={menuOpen} aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={21} /> : <Menu size={21} />}</button>
-      </div>
-      <div className={`mobile-menu ${menuOpen ? "is-open" : ""}`}>
-        <a href="#work" onClick={closeMenu}>Selected Work</a>
-        <a href="#experience" onClick={closeMenu}>Experience</a>
-        <a href="#education" onClick={closeMenu}>Education</a>
-        <a href="#stack" onClick={closeMenu}>Tech Stack</a>
-        <a href="#contact" onClick={closeMenu}>Contact</a>
-      </div>
-    </header>
+  return (
+    <div className="site-shell">
+      <a className="skip-link" href="#main">Skip to content</a>
 
-    <main id="main">
-      <section className="hero" id="top">
-        <ThreeCanvas />
-        <div className="hero-copy reveal is-visible">
-          <p className="eyebrow"><span /> Software Developer / Delhi NCR</p>
-          <h1>Building dependable backends, data systems & grounded AI.</h1>
-          <p className="hero-intro">
-            I am Arjun Saxena — B.Tech Computer Science (AI) student & Software Developer at NICSI (NextGen eHospital Platform). I build high-concurrency healthcare data pipelines, RAG systems, and accessible products.
-          </p>
-          <div className="hero-actions">
-            <a className="button button-primary" href="#work">Explore Work <ArrowDown size={17} /></a>
-            <a className="button button-secondary" href="/Arjun_Saxena_Resume.docx" download>Download Resume <Download size={17} /></a>
-            <a className="text-link" href={`mailto:${email}`}>Contact Me <ArrowUpRight size={17} /></a>
+      {/* Header */}
+      <header className={`site-header ${scrolled ? "scrolled" : ""}`}>
+        <a href="#top" className="brand" aria-label="Arjun Saxena home">
+          <span className="brand-mark">AS</span>
+          <span className="brand-name">Arjun Saxena</span>
+        </a>
+        <nav className="desktop-nav" aria-label="Primary navigation">
+          <NavLink href="#about">About</NavLink>
+          <NavLink href="#experience">Experience</NavLink>
+          <NavLink href="#projects">Projects</NavLink>
+          <NavLink href="#expertise">Expertise</NavLink>
+          <NavLink href="#education">Education</NavLink>
+          <NavLink href="#contact">Contact</NavLink>
+        </nav>
+        <div className="header-actions">
+          <ThemeButton theme={theme} onClick={() => setTheme(theme === "dark" ? "light" : "dark")} />
+          <LinkButton
+            variant="primary"
+            href={resumeUrl}
+            download
+            className="header-resume"
+          >
+            <Download size={14} /> Resume
+          </LinkButton>
+          <button
+            className="menu-button"
+            type="button"
+            aria-expanded={menuOpen}
+            aria-label="Toggle navigation"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
+        <div className={`mobile-menu ${menuOpen ? "is-open" : ""}`} role="navigation">
+          <NavLink href="#about" onClick={closeMenu}>About</NavLink>
+          <NavLink href="#experience" onClick={closeMenu}>Experience</NavLink>
+          <NavLink href="#projects" onClick={closeMenu}>Projects</NavLink>
+          <NavLink href="#expertise" onClick={closeMenu}>Expertise</NavLink>
+          <NavLink href="#education" onClick={closeMenu}>Education</NavLink>
+          <NavLink href="#contact" onClick={closeMenu}>Contact</NavLink>
+        </div>
+      </header>
+
+      <main id="main">
+        {/* ===== HERO ===== */}
+        <section className="hero" id="top">
+          <div className="hero-background">
+            <ThreeCanvas isDark={theme === "dark"} />
           </div>
-        </div>
-        <div className="hero-art" aria-label="Abstract software architecture workspace illustration">
-          <img src={heroVisual} alt="Isometric software architecture workspace with laptop and connected system graph" />
-          <div className="art-caption"><Code2 size={15} /> High-scale systems engineering shipped.</div>
-        </div>
-        <div className="hero-footnote"><span>Available for High-Impact Software Engineering Roles</span><ChevronRight size={15} /></div>
-      </section>
-
-      <section className="proof-strip" aria-label="Selected impact">
-        <div><strong>37 <i>&rarr;</i> 5</strong><span>Dashboard API calls after KPI-based PostgreSQL aggregation redesign</span></div>
-        <div><strong>Pan-India</strong><span>National healthcare platform infrastructure experience across hundreds of facilities</span></div>
-        <div><strong>Sub-Second</strong><span>Word-level sign-recognition inference latency via GRU + Attention</span></div>
-      </section>
-
-      <section className="section introduction" id="about">
-        <div className="section-heading reveal">
-          <p className="eyebrow">Capabilities</p>
-          <h2>Engineering solutions to high-scale backend & AI challenges.</h2>
-        </div>
-        <p className="intro-copy reveal">
-          I work across the full development stack: optimizing database aggregation queries, designing clean REST APIs, establishing automated CI/CD pipelines, and integrating grounded AI solutions.
-        </p>
-        <div className="capability-grid">
-          {capabilities.map(({ icon: Icon, title, copy }) => (
-            <article className="capability reveal" key={title}>
-              <Icon size={22} strokeWidth={1.7} />
-              <h3>{title}</h3>
-              <p>{copy}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="section work-section" id="work">
-        <div className="section-heading split-heading reveal">
-          <div>
-            <p className="eyebrow">Selected Work</p>
-            <h2>Architected for complexity and reliability.</h2>
+          <div className="hero-content">
+            <span className="hero-badge reveal">
+              <span /> Software Developer / Backend & Data Engineering
+            </span>
+            <h1 className="hero-title display-1 reveal" style={{ transitionDelay: "0.1s" }}>
+              Engineering systems that scale.<br />
+              Building <span className="accent">intelligence</span> that matters.
+            </h1>
+            <p className="hero-subtitle body-lg reveal" style={{ transitionDelay: "0.2s" }}>
+              I build high-concurrency backend systems, optimized data pipelines, and grounded AI products.
+              Currently engineering the NextGen eHospital platform at NICSI — serving 100+ hospitals pan-India.
+            </p>
+            <div className="hero-actions reveal" style={{ transitionDelay: "0.3s" }}>
+              <LinkButton variant="primary" href="#projects">
+                Explore Projects <ArrowDown size={16} />
+              </LinkButton>
+              <LinkButton variant="secondary" href={resumeUrl} download>
+                Download Resume <Download size={16} />
+              </LinkButton>
+              <TextLink href={`mailto:${email}`}>
+                Contact Me <ArrowUpRight size={14} />
+              </TextLink>
+            </div>
+            <div className="hero-stats reveal" style={{ transitionDelay: "0.4s" }}>
+              {stats.map((stat, i) => (
+                <StatItem key={i} {...stat} delay={0.4 + i * 0.08} />
+              ))}
+            </div>
           </div>
-          <p>Production-grade projects designed with clean architecture, robust data pipelines, and clear interfaces.</p>
-        </div>
-        <div className="project-list">
-          {projects.map((project, index) => (
-            <article className={`project-card project-${project.accent} reveal`} key={project.name}>
-              <div className="project-index">0{index + 1}</div>
-              <ProjectVisual type={project.visual} />
-              <div className="project-content">
-                <p className="project-eyebrow">{project.eyebrow}</p>
-                <h3>{project.name}</h3>
-                <p className="project-summary">{project.summary}</p>
-                <div className="project-metric">
-                  <strong>{project.metric}</strong>
-                  <span>{project.metricLabel}</span>
-                </div>
-                <p className="project-detail">{project.detail}</p>
-                <div className="project-bottom">
-                  <div className="tag-list">
-                    {project.stack.map((tag) => <span key={tag}>{tag}</span>)}
+          <div className="hero-visual">
+            <div className="hero-visual-inner">
+              <div className="canvas-container" style={{ width: "100%", height: "100%" }}>
+                <ThreeCanvas isDark={theme === "dark"} />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ===== CAPABILITIES ===== */}
+        <section className="section capabilities-section" id="about">
+          <div className="container">
+            <SectionHeader
+              eyebrow="Core Expertise"
+              title="Four pillars of my engineering practice."
+              description="Not just tools I know — problems I solve repeatedly at production scale."
+              delay={0}
+            />
+            <div className="capabilities-grid">
+              {capabilities.map((cap, i) => (
+                <CapabilityCard
+                  key={cap.id}
+                  icon={cap.icon}
+                  title={cap.title}
+                  description={cap.description}
+                  delay={i * 0.1}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ===== PROJECTS ===== */}
+        <section className="section projects-section" id="projects">
+          <div className="container">
+            <SectionHeader
+              eyebrow="Selected Work"
+              title="Systems built for complexity and reliability."
+              description="Each project represents a real engineering challenge — not a tutorial or toy example."
+              delay={0}
+            />
+            <div className="projects-grid grid grid-2">
+              {projects.map((project, i) => (
+                <ProjectCard key={project.id} project={project} delay={i * 0.1} />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ===== EXPERIENCE ===== */}
+        <section className="section experience-section" id="experience">
+          <div className="container">
+            <SectionHeader
+              eyebrow="Professional Experience"
+              title="Enterprise scale. Measurable output."
+              description="Government healthcare infrastructure serving millions. This is where engineering meets impact."
+              delay={0}
+            />
+            <div className="experience-timeline">
+              {experience.map((item, i) => (
+                <ExperienceItem key={item.id} item={item} index={i} delay={i * 0.15} />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ===== EDUCATION ===== */}
+        <section className="section education-section" id="education">
+          <div className="container">
+            <SectionHeader
+              eyebrow="Education & Certifications"
+              title="Grounded foundation. Verified learning."
+              description="Formal education complemented by industry-recognized certifications."
+              delay={0}
+            />
+            <div className="education-grid grid grid-2">
+              {education.map((item, i) => (
+                <EducationCard key={item.id} item={item} delay={i * 0.1} />
+              ))}
+              <div className="certifications-card reveal" style={{ transitionDelay: "0.2s" }}>
+                <div className="tech-category-header" style={{ marginBottom: 20, paddingBottom: 16 }}>
+                  <div className="tech-category-icon" style={{ background: "var(--pink-muted)" }}>
+                    <Award size={20} strokeWidth={1.5} style={{ color: "var(--accent-secondary)" }} />
                   </div>
-                  <a className="icon-button project-link" href={project.link} target="_blank" rel="noreferrer" aria-label={`View ${project.name} on GitHub`}>
-                    <Github size={18} />
-                    <span className="tooltip">View source</span>
-                  </a>
+                  <h3 className="tech-category-title heading-3">Certifications</h3>
+                </div>
+                <div className="certifications-list">
+                  {certifications.map((cert, i) => (
+                    <CertificationItem key={i} item={cert} />
+                  ))}
                 </div>
               </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="section experience-section" id="experience">
-        <div className="section-heading reveal">
-          <p className="eyebrow">Professional Experience</p>
-          <h2>Enterprise scale, measurable output.</h2>
-        </div>
-        <div className="experience-layout">
-          <div className="experience-statement reveal">
-            <p className="large-quote">"Engineered for national healthcare infrastructure."</p>
-            <p>At NICSI, I contribute to NextGen eHospital, a government healthcare platform deployed across hundreds of hospitals pan-India. I focus on backend performance, cron automation, and production API release management.</p>
-          </div>
-          <article className="timeline-entry reveal">
-            <div className="timeline-top">
-              <span>Jun 2024 - Present</span>
-              <span className="status-dot">Current Role</span>
-            </div>
-            <h3>Software Developer</h3>
-            <p className="company">National Informatics Centre Services Inc. (NICSI) / NextGen eHospital Platform</p>
-            <ul>
-              <li>Redesigned dashboard data layer with KPI-based aggregation architecture, cutting API calls from 37 to 5 and significantly speeding up page load times for hospital administrators.</li>
-              <li>Designed and scheduled 3 PostgreSQL cron jobs for automated backend processing and module-level data synchronization across hospital datasets.</li>
-              <li>Developed and maintained REST APIs for release management (Spring Boot + Maven) — version tracking, deployment handling, rollback support, and production troubleshooting.</li>
-              <li>Diagnosed and resolved live production billing API defects and acted as DBA/backend contributor managing aggregation pipelines.</li>
-            </ul>
-          </article>
-        </div>
-      </section>
-
-      <section className="section education-section" id="education">
-        <div className="section-heading reveal">
-          <p className="eyebrow">Education & Certifications</p>
-          <h2>Grounded foundation, verified learning.</h2>
-        </div>
-        <div className="education-grid reveal">
-          <div className="education-card">
-            <div className="edu-icon"><GraduationCap size={24} /></div>
-            <div className="edu-info">
-              <h3>B.Tech in Computer Science (Artificial Intelligence)</h3>
-              <p className="school">ABES Engineering College, Ghaziabad</p>
-              <p className="dates">Nov 2022 — May 2026</p>
             </div>
           </div>
-          <div className="certifications-list">
-            <h3><Award size={20} /> Certifications</h3>
-            <ul>
-              {certifications.map((c, i) => (
-                <li key={i}>
-                  <strong>{c.title}</strong> — <span>{c.issuer}</span> <em>({c.date})</em>
-                </li>
+        </section>
+
+        {/* ===== TECH STACK ===== */}
+        <section className="section tech-stack-section" id="expertise">
+          <div className="container">
+            <SectionHeader
+              eyebrow="Technical Toolkit"
+              title="Technologies I use to build dependable systems."
+              description="Categorized by engineering domain. Prioritizing tools I've used in production — not just watched tutorials for."
+              delay={0}
+            />
+            <div className="tech-categories">
+              {techCategories.map((cat, i) => (
+                <TechCategory key={cat.id} category={cat} delay={i * 0.08} />
               ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section className="section stack-section" id="stack">
-        <div className="section-heading split-heading reveal">
-          <div>
-            <p className="eyebrow">Technical Stack</p>
-            <h2>Proven engineering toolkit.</h2>
-          </div>
-          <p>Technologies and frameworks I utilize to build dependable, high-performance systems.</p>
-        </div>
-        <div className="stack-table reveal">
-          {techGroups.map(([group, ...tools]) => (
-            <div className="stack-row" key={group}>
-              <h3>{group}</h3>
-              <div>{tools.map((tool) => <span key={tool}>{tool}</span>)}</div>
             </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="contact-section" id="contact">
-        <div className="contact-content reveal">
-          <p className="eyebrow">Get in touch</p>
-          <h2>Interested in discussing a software engineering role?</h2>
-          <p>I am based in Delhi NCR and open to full-time engineering opportunities where I can contribute to high-impact systems.</p>
-          <div className="contact-actions">
-            <a className="button button-primary" href={`mailto:${email}`}>Email Arjun <Mail size={17} /></a>
-            <button className="button button-secondary" type="button" onClick={copyEmail}>{copied ? <Check size={17} /> : <Copy size={17} />}{copied ? "Email copied" : "Copy email"}</button>
           </div>
-        </div>
-        <div className="contact-links reveal">
-          <a href={github} target="_blank" rel="noreferrer"><Github size={18} /> GitHub <ArrowUpRight size={16} /></a>
-          <a href={linkedin} target="_blank" rel="noreferrer"><Linkedin size={18} /> LinkedIn <ArrowUpRight size={16} /></a>
-        </div>
-      </section>
-    </main>
+        </section>
 
-    <footer className="site-footer">
-      <span>Arjun Saxena — Software Developer</span>
-      <span>Designed & Built for Impact. {new Date().getFullYear()}</span>
-    </footer>
-  </div>;
+        {/* ===== CONTACT ===== */}
+        <section className="section contact-section" id="contact">
+          <div className="container">
+            <div className="contact-grid grid grid-2">
+              <div className="contact-content">
+                <SectionHeader
+                  eyebrow="Get in Touch"
+                  title="Have a challenging system to build?"
+                  description="I'm based in Delhi NCR and open to full-time engineering opportunities where I can contribute to high-impact backend, data, or AI systems."
+                  delay={0}
+                />
+                <div className="contact-actions reveal" style={{ transitionDelay: "0.2s" }}>
+                  <LinkButton variant="primary" href={`mailto:${email}`}>
+                    <MailIcon size={16} /> Email Me
+                  </LinkButton>
+                  <Button variant="ghost" onClick={copyEmail}>
+                    {copied ? <Check size={16} /> : <Copy size={16} />}
+                    {copied ? "Email Copied" : "Copy Email"}
+                  </Button>
+                </div>
+                <div className="contact-links">
+                  <ContactLink
+                    href={github}
+                    icon={GitFork}
+                    label="GitHub"
+                    description="everthingisnotfound"
+                    delay={0.3}
+                  />
+                  <ContactLink
+                    href={linkedin}
+                    icon={Link2}
+                    label="LinkedIn"
+                    description="arjun-saxena-92b3b0317"
+                    delay={0.4}
+                  />
+                  <ContactLink
+                    href={`mailto:${email}`}
+                    icon={MailIcon}
+                    label="Email"
+                    description="saxenaarjun1239@gmail.com"
+                    delay={0.5}
+                  />
+                </div>
+              </div>
+              <div className="contact-visual reveal" style={{ transitionDelay: "0.1s" }}>
+                <div className="canvas-container" style={{ width: "100%", height: "100%" }}>
+                  <ThreeCanvas isDark={theme === "dark"} />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* ===== FOOTER ===== */}
+      <footer className="site-footer">
+        <div className="footer-content">
+          <div className="footer-brand">
+            <span className="brand-mark" style={{ width: 32, height: 32, fontSize: 10 }}>AS</span>
+            <span>Arjun Saxena</span>
+          </div>
+          <p className="footer-tagline">Engineering systems that scale. Building intelligence that matters.</p>
+          <div className="footer-links">
+            <a href={github} target="_blank" rel="noreferrer" className="footer-link mono">GitHub</a>
+            <a href={linkedin} target="_blank" rel="noreferrer" className="footer-link mono">LinkedIn</a>
+            <a href={`mailto:${email}`} className="footer-link mono">Email</a>
+            <a href={resumeUrl} download className="footer-link mono">Resume</a>
+          </div>
+          <p className="footer-copyright mono">© {new Date().getFullYear()} Built with intent.</p>
+        </div>
+      </footer>
+    </div>
+  );
 }

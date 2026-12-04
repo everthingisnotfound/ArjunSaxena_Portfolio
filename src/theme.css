@@ -1,35 +1,50 @@
-:root {
-  --canvas-text: #f4f2ea;
-  --canvas-muted: #aeb1aa;
+/* Theme transition handling */
+*,
+*::before,
+*::after {
+  transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease;
 }
 
-:root[data-theme="light"] {
-  --card: #202421;
-  --white: #fbfaf5;
-  --canvas-text: #151817;
-  --canvas-muted: #656860;
+/* Disable transitions during theme switch for instant feel on non-color properties */
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
 }
 
-.introduction,
-.experience-section {
-  color: var(--canvas-text);
+/* Focus styles for accessibility */
+:focus-visible {
+  outline: 2px solid var(--focus-ring, #B6FF3B);
+  outline-offset: 2px;
 }
 
-.introduction .eyebrow,
-.introduction .capability p,
-.experience-section .eyebrow,
-.experience-section .experience-statement > p:last-child,
-.experience-section .timeline-top,
-.experience-section .company,
-.experience-section .timeline-entry li {
-  color: var(--canvas-muted);
+/* Selection styles */
+::selection {
+  background: var(--accent-primary, #B6FF3B);
+  color: var(--text-inverse, #090B0A);
 }
 
-.experience-section .timeline-entry {
-  border-color: var(--canvas-text);
+/* Scrollbar styles */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
 }
 
-.contact-section .eyebrow,
-.contact-section .contact-content > p:not(.eyebrow) {
-  color: var(--canvas-muted);
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-secondary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-primary);
+}
+
+/* Firefox scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-secondary) var(--bg-primary);
 }
