@@ -471,8 +471,17 @@ p {
   display: none;
 }
 
+@media (min-width: 769px) {
+  .header-resume {
+    display: flex;
+  }
+}
+
 @media (max-width: 768px) {
-  .desktop-nav, .header-resume {
+  .desktop-nav {
+    display: none;
+  }
+  .header-resume {
     display: none;
   }
   .menu-button {

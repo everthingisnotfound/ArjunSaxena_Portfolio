@@ -616,9 +616,6 @@ export default function App() {
       <main id="main">
         {/* ===== HERO ===== */}
         <section className="hero" id="top">
-          <div className="hero-background">
-            <ThreeCanvas isDark={theme === "dark"} />
-          </div>
           <div className="hero-content">
             <span className="hero-badge reveal">
               <span /> Software Developer / Backend & Data Engineering

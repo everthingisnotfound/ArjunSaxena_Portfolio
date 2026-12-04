@@ -1,15 +1,13 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useRef, useEffect } from 'react';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 /**
- * Premium 3D Computational Artifact Hero Centerpiece
- * Loads GLTF Desktop model with dark metallic materials, atmospheric lighting,
- * and mouse-responsive interactive parallax.
+ * Computational Architecture Core
+ * A precision-engineered 3D artifact representing distributed systems & intelligence.
+ * Single centerpiece: Gyroscopic metallic structural rings with a glowing core.
  */
 const ThreeCanvas = ({ isDark = true }) => {
   const mountRef = useRef(null);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -23,9 +21,9 @@ const ThreeCanvas = ({ isDark = true }) => {
       45,
       mount.clientWidth / mount.clientHeight,
       0.1,
-      1000
+      100
     );
-    camera.position.set(0, 0.5, 6.5);
+    camera.position.set(0, 0, 5.5);
 
     // Renderer setup
     const renderer = new THREE.WebGLRenderer({
@@ -35,54 +33,108 @@ const ThreeCanvas = ({ isDark = true }) => {
     });
     renderer.setSize(mount.clientWidth, mount.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+    renderer.toneMappingExposure = isDark ? 1.2 : 1.0;
 
     mount.appendChild(renderer.domElement);
 
-    // Lighting setup - Futuristic dark ambient + key lights
-    const ambientLight = new THREE.AmbientLight(
-      isDark ? 0x121613 : 0xffffff,
-      isDark ? 1.2 : 2.0
-    );
+    // Dynamic Theme Colors
+    const primaryColor = isDark ? 0xB6FF3B : 0x4A8505; // Neon green / deep olive-green
+    const secondaryColor = isDark ? 0xFF4D9D : 0xD11A6A; // Hot pink
+    const metalColor = isDark ? 0x222623 : 0xCCCCCC;
+    const coreColor = isDark ? 0xB6FF3B : 0x76C914;
+
+    // Lights
+    const ambientLight = new THREE.AmbientLight(isDark ? 0x1A201C : 0xFFFFFF, isDark ? 1.5 : 2.5);
     scene.add(ambientLight);
 
-    // Key Light (Neon Green accent)
-    const keyLight = new THREE.DirectionalLight(
-      isDark ? 0xB6FF3B : 0x8FD62E,
-      isDark ? 3.5 : 2.5
-    );
-    keyLight.position.set(5, 5, 4);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.width = 1024;
-    keyLight.shadow.mapSize.height = 1024;
-    scene.add(keyLight);
+    const dirLight1 = new THREE.DirectionalLight(primaryColor, isDark ? 3.0 : 2.0);
+    dirLight1.position.set(4, 5, 4);
+    scene.add(dirLight1);
 
-    // Fill Light (Subtle Magenta / Cyan contrast)
-    const fillLight = new THREE.PointLight(
-      isDark ? 0xFF4D9D : 0xE83E8A,
-      isDark ? 3.0 : 1.5,
-      10
-    );
-    fillLight.position.set(-4, -2, 2);
-    scene.add(fillLight);
+    const dirLight2 = new THREE.DirectionalLight(secondaryColor, isDark ? 2.5 : 1.5);
+    dirLight2.position.set(-4, -3, 2);
+    scene.add(dirLight2);
 
-    // Rim Light (Top back highlight)
-    const rimLight = new THREE.PointLight(
-      isDark ? 0xB6FF3B : 0xffffff,
-      isDark ? 2.0 : 1.0,
-      10
-    );
-    rimLight.position.set(0, 4, -3);
-    scene.add(rimLight);
+    const pointLight = new THREE.PointLight(0xFFFFFF, isDark ? 1.0 : 2.0, 10);
+    pointLight.position.set(0, 2, 4);
+    scene.add(pointLight);
 
-    // Group to hold model and control orientation
-    const modelGroup = new THREE.Group();
-    scene.add(modelGroup);
+    // The Master Core Group
+    const coreGroup = new THREE.Group();
+    scene.add(coreGroup);
 
-    // Mouse position tracking for smooth parallax
+    // 1. Central Glowing Energy Sphere
+    const coreGeo = new THREE.IcosahedronGeometry(0.55, 3);
+    const coreMat = new THREE.MeshStandardMaterial({
+      color: coreColor,
+      emissive: primaryColor,
+      emissiveIntensity: isDark ? 0.6 : 0.2,
+      roughness: 0.2,
+      metalness: 0.8,
+      wireframe: false,
+    });
+    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+    coreGroup.add(coreMesh);
+
+    // Outer wireframe shell over core
+    const shellGeo = new THREE.IcosahedronGeometry(0.65, 1);
+    const shellMat = new THREE.MeshBasicMaterial({
+      color: isDark ? primaryColor : 0x333333,
+      wireframe: true,
+      transparent: true,
+      opacity: isDark ? 0.4 : 0.25,
+    });
+    const shellMesh = new THREE.Mesh(shellGeo, shellMat);
+    coreGroup.add(shellMesh);
+
+    // 2. Precision Structural Rings (Gyroscopic)
+    const createRing = (radius, tube, color, metalness, roughness) => {
+      const geo = new THREE.TorusGeometry(radius, tube, 16, 100);
+      const mat = new THREE.MeshStandardMaterial({
+        color: color,
+        metalness: metalness,
+        roughness: roughness,
+      });
+      return new THREE.Mesh(geo, mat);
+    };
+
+    // Ring 1 (Inner fast ring)
+    const ring1 = createRing(0.95, 0.025, metalColor, 0.9, 0.2);
+    coreGroup.add(ring1);
+
+    // Ring 2 (Middle structural ring with pink accent)
+    const ring2 = createRing(1.3, 0.03, isDark ? metalColor : 0xAAAAAA, 0.8, 0.3);
+    ring2.rotation.x = Math.PI / 3;
+    coreGroup.add(ring2);
+
+    // Ring 3 (Outer precision ring with neon ticks)
+    const ring3 = createRing(1.65, 0.02, metalColor, 0.9, 0.1);
+    ring3.rotation.y = Math.PI / 4;
+    coreGroup.add(ring3);
+
+    // 3. Small Orbiting Data Nodes
+    const nodeCount = 8;
+    const nodeGroup = new THREE.Group();
+    coreGroup.add(nodeGroup);
+
+    for (let i = 0; i < nodeCount; i++) {
+      const nodeGeo = new THREE.BoxGeometry(0.08, 0.08, 0.08);
+      const nodeMat = new THREE.MeshStandardMaterial({
+        color: i % 2 === 0 ? primaryColor : secondaryColor,
+        emissive: i % 2 === 0 ? primaryColor : secondaryColor,
+        emissiveIntensity: 0.5,
+        metalness: 0.8,
+        roughness: 0.2,
+      });
+      const node = new THREE.Mesh(nodeGeo, nodeMat);
+      const angle = (i / nodeCount) * Math.PI * 2;
+      node.position.set(Math.cos(angle) * 1.3, Math.sin(angle) * 1.3, 0);
+      nodeGroup.add(node);
+    }
+    nodeGroup.rotation.x = Math.PI / 3;
+
+    // Mouse Tracking
     let mouseX = 0;
     let mouseY = 0;
     let targetX = 0;
@@ -93,88 +145,57 @@ const ThreeCanvas = ({ isDark = true }) => {
       mouseX = (event.clientX / innerWidth - 0.5) * 2;
       mouseY = (event.clientY / innerHeight - 0.5) * 2;
     };
-
     window.addEventListener('mousemove', handleMouseMove);
 
-    // Load 3D Asset
-    const loader = new GLTFLoader();
-    let modelMesh = null;
-
-    loader.load(
-      '/desktop_pc/scene.gltf',
-      (gltf) => {
-        modelMesh = gltf.scene;
-
-        // Position and scale adjustments
-        modelMesh.scale.set(0.45, 0.45, 0.45);
-        modelMesh.position.set(0, -0.65, 0);
-        modelMesh.rotation.y = -Math.PI / 4;
-
-        // Apply dark metallic aesthetic with controlled emissive accents
-        modelMesh.traverse((child) => {
-          if (child.isMesh) {
-            child.castShadow = true;
-            child.receiveShadow = true;
-
-            // Enhance materials for futuristic dark look
-            if (child.material) {
-              child.material.roughness = 0.3;
-              child.material.metalness = 0.8;
-            }
-          }
-        });
-
-        modelGroup.add(modelMesh);
-        setLoading(false);
-      },
-      undefined,
-      (error) => {
-        console.error('Error loading 3D asset:', error);
-        setLoading(false);
-      }
-    );
-
-    // Animation Loop
+    // Animation loop
     let animationFrameId;
     let clock = new THREE.Clock();
 
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
-      const elapsedTime = clock.getElapsedTime();
+      const t = clock.getElapsedTime();
 
-      // Smooth mouse interpolation (ease-out)
+      // Smooth mouse parallax easing
       targetX += (mouseX - targetX) * 0.05;
       targetY += (mouseY - targetY) * 0.05;
 
-      if (modelMesh) {
-        // Continuous slow rotation + mouse tilt
-        modelMesh.rotation.y = -Math.PI / 5 + elapsedTime * 0.15 + targetX * 0.3;
-        modelMesh.rotation.x = targetY * 0.15;
+      // Rotate individual elements smoothly
+      coreMesh.rotation.y = t * 0.3;
+      coreMesh.rotation.x = t * 0.2;
 
-        // Subtle floating breathing effect
-        modelMesh.position.y = -0.75 + Math.sin(elapsedTime * 1.5) * 0.05;
-      } else {
-        // Fallback subtle group rotation while loading
-        modelGroup.rotation.y = elapsedTime * 0.2;
-      }
+      shellMesh.rotation.y = -t * 0.4;
+      shellMesh.rotation.z = t * 0.2;
+
+      ring1.rotation.x = t * 0.6;
+      ring1.rotation.y = t * 0.4;
+
+      ring2.rotation.y = -t * 0.5;
+      ring2.rotation.z = t * 0.3;
+
+      ring3.rotation.z = t * 0.3;
+      ring3.rotation.x = -t * 0.2;
+
+      nodeGroup.rotation.z = t * 0.4;
+
+      // Group responds gently to cursor
+      coreGroup.rotation.y = targetX * 0.4;
+      coreGroup.rotation.x = -targetY * 0.3;
+
+      // Subtle breathing float
+      coreGroup.position.y = Math.sin(t * 1.2) * 0.08;
 
       renderer.render(scene, camera);
     };
 
     animate();
 
-    // Handle Window Resize
+    // Responsive resize
     const handleResize = () => {
       if (!mount) return;
-      const width = mount.clientWidth;
-      const height = mount.clientHeight;
-
-      camera.aspect = width / height;
+      camera.aspect = mount.clientWidth / mount.clientHeight;
       camera.updateProjectionMatrix();
-
-      renderer.setSize(width, height);
+      renderer.setSize(mount.clientWidth, mount.clientHeight);
     };
-
     window.addEventListener('resize', handleResize);
 
     return () => {
@@ -185,8 +206,6 @@ const ThreeCanvas = ({ isDark = true }) => {
       if (mount && renderer.domElement) {
         mount.removeChild(renderer.domElement);
       }
-
-      // Cleanup WebGL resources
       renderer.dispose();
       scene.clear();
     };
@@ -195,13 +214,13 @@ const ThreeCanvas = ({ isDark = true }) => {
   return (
     <div
       ref={mountRef}
-      className="canvas-container"
       style={{
         width: '100%',
         height: '100%',
         position: 'relative',
-        opacity: loading ? 0 : 1,
-        transition: 'opacity 0.8s ease-in-out',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
       }}
     />
   );
